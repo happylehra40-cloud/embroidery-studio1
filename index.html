@@ -42,4 +42,418 @@
     .checker-bg {
       background-image:
         linear-gradient(45deg, #f8fafc 25%, transparent 25%),
-        linear-gradient(-45deg, #
+        linear-gradient(-45deg, #f8fafc 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #f8fafc 75%),
+        linear-gradient(-45deg, transparent 75%, #f8fafc 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Studio Header -->
+  <header class="bg-slate-900 text-white px-4 py-3 shadow-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-inner">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight flex items-center gap-2">
+            <span>ਐਂਬ੍ਰੌਇਡਰੀ ਵੈਕਟਰ ਸਟੂਡੀਓ</span>
+            <span class="text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded-full">
+              Bezier Vector Preview
+            </span>
+          </h1>
+          <p class="text-xs text-slate-400">ਅਸਲ ਸਮੂਦ ਵੈਕਟਰ ਕਰਵ (Bezier Paths) • ਸਟੀਕ mm/inch ਸਕੇਲ • ਪੂਰਾ ਵੈਕਟਰ ਐਕਸਪੋਰਟ</p>
+        </div>
+      </div>
+
+      <!-- Unit & Reset Controls -->
+      <div class="flex items-center gap-2">
+        <div class="bg-slate-800 p-1 rounded-xl flex items-center text-xs font-semibold border border-slate-700">
+          <button id="unitMmBtn" type="button" class="px-3 py-1.5 rounded-lg bg-blue-600 text-white shadow-sm transition">mm</button>
+          <button id="unitInBtn" type="button" class="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white transition">inch</button>
+        </div>
+        <button id="resetAllBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+          ਰੀਸੈੱਟ (Reset)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Banner -->
+  <div id="toastBanner" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-2xl border border-slate-700 text-sm flex items-center gap-2.5">
+    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+    <span id="toastMessage">ਅੱਪਡੇਟ ਹੋ ਗਿਆ ਹੈ।</span>
+  </div>
+
+  <!-- Main Workspace Grid -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+    <!-- LEFT: Precision Ruler & Interactive Vector Stage (7 Cols) -->
+    <section class="lg:col-span-7 flex flex-col bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+
+      <!-- Top View & Zoom Toolbar -->
+      <div class="px-3.5 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        <!-- View Modes -->
+        <div class="flex items-center gap-1 bg-slate-200/80 p-1 rounded-xl text-xs font-semibold">
+          <button id="modeVectorBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-blue-600 text-white shadow-sm transition">
+            ਵੈਕਟਰ ਪ੍ਰੀਵਿਊ (Vector)
+          </button>
+          <button id="modeSplitBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-slate-700 hover:bg-white/70 transition">
+            ਤੁਲਨਾ (Split)
+          </button>
+          <button id="modeWireframeBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-slate-700 hover:bg-white/70 transition">
+            ਆਊਟਲਾਈਨ (Paths)
+          </button>
+        </div>
+
+        <!-- Zoom & Grid Controls -->
+        <div class="flex items-center gap-2">
+          <div class="flex items-center bg-white border border-slate-200 rounded-lg p-0.5 text-[11px] font-bold">
+            <button type="button" data-zoom="1" class="zoomBtn px-2 py-1 rounded-md bg-slate-800 text-white">Fit</button>
+            <button type="button" data-zoom="1.5" class="zoomBtn px-2 py-1 rounded-md text-slate-600 hover:bg-slate-100">150%</button>
+            <button type="button" data-zoom="2.5" class="zoomBtn px-2 py-1 rounded-md text-slate-600 hover:bg-slate-100">250%</button>
+            <button type="button" data-zoom="4" class="zoomBtn px-2 py-1 rounded-md text-slate-600 hover:bg-slate-100">400%</button>
+          </div>
+          <label class="flex items-center gap-1 text-xs font-medium text-slate-600 cursor-pointer select-none">
+            <input type="checkbox" id="showGridCheck" checked class="rounded text-blue-600" />
+            <span>ਗਰਿੱਡ</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Split Slider Bar (Visible only in Split Mode) -->
+      <div id="splitControlBar" class="hidden px-4 py-2 bg-blue-50 border-b border-blue-100 flex items-center gap-3 text-xs">
+        <span class="font-bold text-blue-900 whitespace-nowrap">ਅਸਲ ਫੋਟੋ ◀</span>
+        <input type="range" id="splitSlider" min="0" max="100" value="50" class="w-full cursor-pointer" />
+        <span class="font-bold text-blue-900 whitespace-nowrap">▶ ਵੈਕਟਰ ਟਰੇਸ</span>
+      </div>
+
+      <!-- Live Vector Quality Telemetry Strip -->
+      <div class="px-4 py-1.5 bg-slate-900 text-slate-300 text-[11px] flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-3">
+          <span>ਸਾਈਜ਼: <strong id="dimensionReadout" class="text-white">120 × 120 mm</strong></span>
+          <span>•</span>
+          <span>ਕੁੱਲ ਪਾਥ (Paths): <strong id="pathCountReadout" class="text-emerald-400">0</strong></span>
+          <span>•</span>
+          <span>ਕਰਵ ਪੁਆਇੰਟ (Curves): <strong id="nodeCountReadout" class="text-blue-400">0</strong></span>
+        </div>
+        <span id="processingBadge" class="hidden text-amber-300 font-semibold animate-pulse">
+          ਵੈਕਟਰ ਬਣ ਰਿਹਾ ਹੈ...
+        </span>
+      </div>
+
+      <!-- Scrollable Ruler + Vector Stage Container -->
+      <div id="viewportScroller" class="flex-1 flex items-center justify-center p-4 bg-slate-200/70 overflow-auto min-h-[380px]">
+        <div id="rulerWrapper" class="relative bg-white rounded-xl shadow-lg border border-slate-300 select-none overflow-hidden shrink-0">
+          <!-- Top-Left Corner + Top Ruler -->
+          <div class="flex">
+            <div id="cornerUnitLabel" class="w-8 h-8 bg-slate-100 border-r border-b border-slate-300 flex items-center justify-center text-[10px] font-bold text-slate-600 shrink-0">
+              mm
+            </div>
+            <canvas id="topRulerCanvas" class="block bg-slate-50 border-b border-slate-300"></canvas>
+          </div>
+
+          <!-- Left Ruler + Main Vector SVG & Original Comparison Stage -->
+          <div class="flex">
+            <canvas id="leftRulerCanvas" class="block bg-slate-50 border-r border-slate-300 shrink-0"></canvas>
+
+            <div id="designStage" class="relative bg-white overflow-hidden">
+              <!-- Subtle Millimeter Grid Overlay -->
+              <svg id="gridOverlaySvg" class="absolute inset-0 w-full h-full pointer-events-none z-10"></svg>
+
+              <!-- Original Image Layer (For Split Comparison or Level 0) -->
+              <div id="originalLayer" class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                <img id="originalPreviewImg" alt="Original" class="object-contain hidden" />
+              </div>
+
+              <!-- Crisp Live Vector SVG Layer -->
+              <div id="vectorLayer" class="absolute inset-0 flex items-center justify-center z-0">
+                <div id="svgMountPoint" class="flex items-center justify-center"></div>
+              </div>
+
+              <!-- Split Divider Line -->
+              <div id="splitDividerLine" class="hidden absolute top-0 bottom-0 w-0.5 bg-blue-600 shadow-[0_0_8px_rgba(37,99,235,0.8)] z-20 pointer-events-none">
+                <div class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-6 h-6 rounded-full bg-blue-600 text-white text-[10px] font-bold flex items-center justify-center shadow">
+                  ↔
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-4 py-2 bg-slate-50 border-t border-slate-200 text-[11px] text-slate-500 flex flex-wrap justify-between gap-2">
+        <span>ਹੂਪ ਖੇਤਰ: <strong>240 × 240 mm</strong></span>
+        <span>ਸੁਝਾਅ: <strong>250% ਜਾਂ 400% ਜ਼ੂਮ</strong> ਅਤੇ <strong>ਆਊਟਲਾਈਨ (Paths)</strong> ਦਬਾ ਕੇ ਸਮੂਦ ਵੈਕਟਰ ਲਾਈਨਾਂ ਚੈੱਕ ਕਰੋ।</span>
+      </div>
+
+      <!-- Instant Bottom Live Vector Trace Preview Screen -->
+      <div class="border-t border-slate-200 bg-slate-50/90 p-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+            <h3 class="text-xs sm:text-sm font-bold text-slate-800">
+              ਲਾਈਵ ਵੈਕਟਰ ਟਰੇਸ ਪ੍ਰੀਵਿਊ (ਬਿਨਾਂ ਡਾਊਨਲੋਡ / ਬਿਨਾਂ ਨੈਕਸਟ ਦੱਬੇ)
+            </h3>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="livePreviewStatusText" class="text-[11px] font-semibold text-blue-700 bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-full">
+              ਲੈਵਲ 5 • ਤਿਆਰ
+            </span>
+            <button id="expandBottomPreviewBtn" type="button" class="text-[11px] font-bold text-slate-700 hover:text-blue-700 bg-white hover:bg-blue-50 border border-slate-300 px-2.5 py-1 rounded-lg transition">
+              ਵੱਡਾ ਦੇਖੋ (Expand)
+            </button>
+          </div>
+        </div>
+
+        <div id="bottomPreviewCard" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center bg-white p-2.5 rounded-xl border border-slate-200 transition-all">
+          <div id="bottomPreviewBoxContainer" class="sm:col-span-5 h-36 sm:h-40 rounded-lg border border-slate-200 checker-bg flex items-center justify-center overflow-hidden relative">
+            <div id="bottomVectorPreviewMount" class="w-full h-full flex items-center justify-center p-1"></div>
+          </div>
+
+          <div id="bottomPreviewMetaCol" class="sm:col-span-7 flex flex-col justify-between gap-2 text-xs">
+            <p class="text-slate-600 leading-relaxed">
+              ਜਿਵੇਂ ਹੀ ਤੁਸੀਂ <strong>ਕਲਰ / ਸ਼ੇਡਿੰਗ (+ / − / ਸਲਾਈਡਰ)</strong>, <strong>ਬਾਰੀਕ ਦਾਣੇ</strong>, ਜਾਂ <strong>ਕਿਨਾਰੇ ਸਮੂਦ</strong> ਬਦਲੋਗੇ, ਇੱਥੇ ਵੈਕਟਰ ਟਰੇਸ ਦਾ ਲਾਈਵ ਪ੍ਰੀਵਿਊ ਆਪਣੇ ਆਪ ਬਦਲਦਾ ਰਹੇਗਾ।
+            </p>
+            <div class="flex flex-wrap items-center gap-2 text-[11px]">
+              <span class="px-2 py-1 rounded-md bg-slate-100 text-slate-700 font-semibold">
+                ਕਲਰ ਪਰਤਾਂ: <strong id="bottomLayerCountText">0</strong>
+              </span>
+              <span class="px-2 py-1 rounded-md bg-slate-100 text-slate-700 font-semibold">
+                ਵੈਕਟਰ ਪਾਥ: <strong id="bottomPathCountText">0</strong>
+              </span>
+              <span class="px-2 py-1 rounded-md bg-amber-50 text-amber-800 border border-amber-200 font-semibold">
+                ਪਹਿਲਾਂ ਇੱਥੇ ਚੈੱਕ ਕਰੋ → ਫਿਰ "ਓਕੇ" ਦਬਾਓ
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT: 3-Step Clean Punjabi Controls (5 Cols) -->
+    <aside class="lg:col-span-5 flex flex-col gap-4">
+
+      <!-- STEP 1: Photo & Size -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-slate-900 text-white text-xs font-bold flex items-center justify-center">1</span>
+            <h2 class="font-bold text-slate-800 text-sm sm:text-base">ਫੋਟੋ ਪਾਓ ਅਤੇ ਸਾਈਜ਼ ਸੈੱਟ ਕਰੋ</h2>
+          </div>
+          <button id="loadSampleBtn" type="button" class="text-xs font-semibold text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 px-2.5 py-1.5 rounded-lg transition">
+            ਨਮੂਨਾ ਡਿਜ਼ਾਈਨ
+          </button>
+        </div>
+
+        <label for="imageUploadInput" class="flex items-center justify-center gap-3 border-2 border-dashed border-slate-300 hover:border-blue-500 bg-slate-50 hover:bg-blue-50/40 rounded-xl p-3 cursor-pointer transition mb-3">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-blue-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+          </svg>
+          <div class="text-left">
+            <div class="text-xs sm:text-sm font-bold text-slate-700">ਫੋਟੋ ਚੁਣੋ (PNG, JPG, WebP)</div>
+            <div class="text-[11px] text-slate-500">ਜਾਂ ਸਿੱਧੀ ਫੋਟੋ ਇੱਥੇ ਖਿੱਚ ਕੇ ਛੱਡੋ</div>
+          </div>
+          <input type="file" id="imageUploadInput" accept="image/*" class="hidden" />
+        </label>
+
+        <div class="grid grid-cols-2 gap-2.5 mb-2.5">
+          <div class="bg-slate-50 p-2 rounded-xl border border-slate-200">
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">ਚੌੜਾਈ (Width)</label>
+            <div class="flex items-center gap-1">
+              <input type="number" id="widthInput" min="10" max="240" step="1" value="120" class="w-full px-2 py-1 text-sm font-bold text-slate-800 bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-blue-500" />
+              <span class="unitSuffix text-xs font-bold text-slate-500">mm</span>
+            </div>
+          </div>
+          <div class="bg-slate-50 p-2 rounded-xl border border-slate-200">
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">ਉਚਾਈ (Height)</label>
+            <div class="flex items-center gap-1">
+              <input type="number" id="heightInput" min="10" max="240" step="1" value="120" class="w-full px-2 py-1 text-sm font-bold text-slate-800 bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-blue-500" />
+              <span class="unitSuffix text-xs font-bold text-slate-500">mm</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <label class="flex items-center gap-1.5 cursor-pointer font-medium text-slate-700 select-none">
+            <input type="checkbox" id="aspectLockCheck" checked class="rounded text-blue-600" />
+            <span>ਅਨੁਪਾਤ ਲੌਕ (Lock Ratio)</span>
+          </label>
+          <div class="flex items-center gap-1">
+            <button type="button" data-size="80" class="quickSizeBtn px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">80mm</button>
+            <button type="button" data-size="120" class="quickSizeBtn px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">120mm</button>
+            <button type="button" data-size="180" class="quickSizeBtn px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">180mm</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 2: Inkscape-Grade Vector Trace Controls -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center">2</span>
+            <h2 class="font-bold text-slate-800 text-sm sm:text-base">ਟਰੇਸ ਪ੍ਰੀਵਿਊ ਅਤੇ ਵੈਕਟਰ ਸੈਟਿੰਗ</h2>
+          </div>
+          <span id="scanBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
+            5 ਕਲਰ
+          </span>
+        </div>
+
+        <!-- 1. Color / Scan Count (0 to 16) -->
+        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 mb-3">
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="colorLevelSlider" class="text-xs sm:text-sm font-bold text-slate-800">
+              ਕਲਰ / ਸ਼ੇਡਿੰਗ ਗਿਣਤੀ (0 ਤੋਂ 16)
+            </label>
+            <div class="flex items-center gap-1.5">
+              <button id="decreaseLevelBtn" type="button" class="w-8 h-8 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 font-bold text-lg text-slate-800 flex items-center justify-center shadow-2xs active:scale-95 transition">
+                −
+              </button>
+              <span id="colorLevelValue" class="w-10 text-center font-bold text-base text-blue-700 bg-white py-0.5 rounded-lg border border-blue-200">
+                5
+              </span>
+              <button id="increaseLevelBtn" type="button" class="w-8 h-8 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 font-bold text-lg text-slate-800 flex items-center justify-center shadow-2xs active:scale-95 transition">
+                +
+              </button>
+            </div>
+          </div>
+          <input type="range" id="colorLevelSlider" min="0" max="16" value="5" class="w-full cursor-pointer mb-1" />
+          <div class="flex justify-between text-[10px] text-slate-500">
+            <span>0 (ਅਸਲ ਫੋਟੋ)</span>
+            <span>1 (ਸਿੰਗਲ ਕਲਰ)</span>
+            <span>2-8 (ਐਂਬ੍ਰੌਇਡਰੀ)</span>
+            <span>16 (ਵੱਧ ਸ਼ੇਡਿੰਗ)</span>
+          </div>
+        </div>
+
+        <!-- 2. Suppress Speckles & Smooth Corners -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3">
+          <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+            <div class="flex justify-between text-[11px] font-bold text-slate-700 mb-1">
+              <span>ਬਾਰੀਕ ਦਾਣੇ ਹਟਾਓ</span>
+              <span id="speckleValueText" class="text-blue-600">8 px</span>
+            </div>
+            <input type="range" id="speckleSlider" min="0" max="60" step="2" value="8" class="w-full cursor-pointer" />
+            <div class="text-[10px] text-slate-400 mt-0.5">ਫਾਲਤੂ ਛੋਟੇ ਬਿੰਦੂ ਸਾਫ਼ ਕਰਦਾ ਹੈ</div>
+          </div>
+
+          <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+            <div class="flex justify-between text-[11px] font-bold text-slate-700 mb-1">
+              <span>ਕਿਨਾਰੇ ਸਮੂਦ ਕਰੋ</span>
+              <span id="smoothValueText" class="text-blue-600">1.0</span>
+            </div>
+            <input type="range" id="smoothSlider" min="0" max="1.5" step="0.1" value="1.0" class="w-full cursor-pointer" />
+            <div class="text-[10px] text-slate-400 mt-0.5">Bezier ਕਰਵ ਨੂੰ ਗੋਲ ਤੇ ਸਾਫ਼ ਰੱਖਦਾ ਹੈ</div>
+          </div>
+        </div>
+
+        <!-- 3. Stack Scans Mode -->
+        <div class="flex items-center justify-between bg-slate-50 px-3 py-2 rounded-xl border border-slate-200 mb-3 text-xs">
+          <div>
+            <span class="font-bold text-slate-800 block">ਪਰਤਾਂ ਦਾ ਤਰੀਕਾ (Layers)</span>
+            <span class="text-[10px] text-slate-500">ਐਂਬ੍ਰੌਇਡਰੀ ਲਈ ਪਰਤਾਂ ਕੱਟੀਆਂ ਜਾਂ ਉੱਪਰ-ਥੱਲੇ</span>
+          </div>
+          <div class="flex bg-slate-200 p-0.5 rounded-lg font-semibold text-[11px]">
+            <button type="button" id="nonStackedBtn" class="px-2.5 py-1 rounded-md bg-white text-slate-900 shadow-2xs transition">ਵੱਖ-ਵੱਖ (Cut)</button>
+            <button type="button" id="stackedBtn" class="px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900 transition">ਸਟੈਕਡ (Stacked)</button>
+          </div>
+        </div>
+
+        <!-- Detected Thread Color Layers -->
+        <div>
+          <div class="flex items-center justify-between text-[11px] font-bold text-slate-600 mb-1.5">
+            <span>ਧਾਗੇ ਦੇ ਕਲਰ (ਕਲਿੱਕ ਕਰਕੇ ਪਰਤ ਦੇਖੋ):</span>
+            <button id="showAllLayersBtn" type="button" class="text-blue-600 hover:underline hidden">ਸਾਰੇ ਦਿਖਾਓ</button>
+          </div>
+          <div id="colorSwatchesContainer" class="flex flex-wrap gap-1.5 min-h-[30px] p-2 bg-slate-50 rounded-xl border border-slate-200">
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 3: OK & Export SVG -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <div class="flex items-center gap-2 mb-2.5">
+          <span class="w-6 h-6 rounded-full bg-emerald-600 text-white text-xs font-bold flex items-center justify-center">3</span>
+          <h2 class="font-bold text-slate-800 text-sm sm:text-base">ਪੁਸ਼ਟੀ ਕਰੋ ਅਤੇ ਅਗਲਾ ਸਟੈੱਪ</h2>
+        </div>
+
+        <button id="confirmOkBtn" type="button" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold text-sm sm:text-base shadow-md shadow-emerald-600/20 flex items-center justify-center gap-2 transition">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+          <span>ਓਕੇ / ਅਗਲਾ ਸਟੈੱਪ (OK & Next Step)</span>
+        </button>
+
+        <div id="nextStepPanel" class="hidden mt-3 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-bold text-emerald-800">✔ ਵੈਕਟਰ ਫਾਈਲ ਤਿਆਰ ਹੈ</span>
+            <span id="lockedSummaryBadge" class="text-[11px] font-bold text-emerald-800 bg-white px-2 py-0.5 rounded border border-emerald-200"></span>
+          </div>
+          <p class="text-xs text-emerald-900 mb-3">
+            ਇਸ `.svg` ਫਾਈਲ ਵਿੱਚ ਹਰ ਰੰਗ ਦੇ ਅਸਲ ਸਮੂਦ <strong>Bezier ਵੈਕਟਰ ਪਾਥ</strong> ਹਨ, ਜੋ ਸਿੱਧੇ PC / GitHub / Inkscape ਲਈ ਤਿਆਰ ਹਨ:
+          </p>
+          <button id="downloadSvgBtn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-sm transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span>ਅਸਲ SVG ਵੈਕਟਰ ਫਾਈਲ ਡਾਊਨਲੋਡ ਕਰੋ (.svg)</span>
+          </button>
+        </div>
+      </div>
+
+    </aside>
+  </main>
+
+  <script>
+    /**
+     * ============================================================================
+     * EMBROIDERY VECTOR STUDIO (PURE BEZIER VECTOR TRACE + LIVE PREVIEW)
+     * - Clean Bezier vector tracing in browser (no external backend needed)
+     * - Exports clean multi-layer SVG vector paths for PC / GitHub / Inkscape
+     * ============================================================================
+     */
+
+    const state = {
+      unit: 'mm',
+      hoopMm: 240,
+      baseCanvasPx: 460,
+      zoom: 1,
+      imgWidthMm: 120,
+      imgHeightMm: 120,
+      aspectRatio: 1,
+      lockAspect: true,
+      colorLevel: 5,
+      speckleMinArea: 8,
+      smoothCorners: 1.0,
+      stacked: false,
+      viewMode: 'vector',
+      splitPercent: 50,
+      showGrid: true,
+      sourceImage: null,
+      isolatedLayerIndex: null,
+      vectorLayers: [],
+      traceGridW: 0,
+      traceGridH: 0,
+      isLocked: false
+    };
+
+    // --- DOM References ---
+    const topRulerCanvas = document.getElementById('topRulerCanvas');
+    const leftRulerCanvas = document.getElementById('leftRulerCanvas');
+    const designStage = document.getElementById('designStage');
+    const gridOverlaySvg = document.getElementById('gridOverlaySvg');
+    const cornerUnitLabel = document.getElementById('cornerUnitLabel');
+    const originalLayer = document.getElementById('originalLayer');
+    const originalPreviewImg = document.getElementById('originalPreviewImg');
+    const svgMountPoint = document.getElementById('svgMountPoint');
+    const bottomVectorPreviewMount = document.getElementById('bottomVectorPreviewMount');
+    const bottomPreviewCard = document.getElementById('bottomPreviewCard');
+    const bottomPreviewBoxContainer = document.getElementById('bottomPreviewBoxContainer');
+    const bottomPreviewMetaCol = document.getElementById('bottomPreviewMetaCol');
+    const expandBottomPreview
